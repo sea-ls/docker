@@ -1,13 +1,18 @@
-name: Create all jobs
+name: Generate image workflow
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
-      - '.github/**'
-      - '!.github/workflows/generated-config.yml'
+      - '.github/workflows/github-ci.jsonnet'
+
+permissions:
+  contents: read
 
 jobs:
-    call-workflow:
-      uses: sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@main
-      secrets: inherit
+  generate:
+    if: github.ref == 'refs/heads/main'
+    uses: sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@58547717d49100040f6292f0b1db712e9919faef
+    secrets:
+      WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
