@@ -105,9 +105,11 @@ class WorkflowRegression(unittest.TestCase):
         self.assertEqual(events['push']['paths-ignore'], ['.github/**'])
         self.assertEqual(events['pull_request']['types'], ['closed'])
         deploy = load((ROOT / '.github/workflows/deploy-image.yml').read_text())
-        self.assertEqual(deploy['on']['push']['paths'], ['.github/**', '!.github/workflows/generated-config.yml'])
-        self.assertEqual(deploy['jobs']['call-workflow']['uses'],
-                         'sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@main')
+        self.assertEqual(deploy['on']['push'], {'branches': ['main'], 'paths': ['.github/workflows/github-ci.jsonnet']})
+        generator = deploy['jobs']['generate']
+        self.assertRegex(generator['uses'], r'^sea-ls/pipe/\.github/workflows/pipeline-generation\.github-ci\.yml@[a-f0-9]{40}$')
+        self.assertEqual(set(generator['secrets']), {'WORKFLOW_TOKEN'})
+        self.assertEqual(generator['if'], "github.ref == 'refs/heads/main'")
         validation = load((ROOT / '.github/workflows/validate-workflow.yml').read_text())
         self.assertEqual(validation['permissions'], {'contents': 'read'})
         self.assertEqual(set(validation['on']), {'pull_request', 'workflow_dispatch'})

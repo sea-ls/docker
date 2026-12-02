@@ -13,6 +13,6 @@ permissions:
 jobs:
   generate:
     if: github.ref == 'refs/heads/main'
-    uses: sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@58547717d49100040f6292f0b1db712e9919faef
+    uses: sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@c6d5ccb1c41ffe76fe92f2326155f54b18745bb0
     secrets:
       WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}

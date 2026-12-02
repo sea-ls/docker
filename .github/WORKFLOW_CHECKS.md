@@ -20,7 +20,7 @@ This is expression and generation validation. It does not emulate the hosted sch
 
 Keep the fix PR against `main` limited to `.github/` files. Before publication, review its complete diff and verify that no image directory, Dockerfile, PostgreSQL configuration, registry variable or secret changes. Do not combine this PR with image changes.
 
-A push changing `.github/` files other than generated-config.yml can start `deploy-image.yml`. That workflow calls `sea-ls/pipe` on `main`, which executes Jsonnet and attempts to commit/push generated-config.yml. Offline generation parity prevents an expected content rewrite, but the runner's actual Jsonnet version/configuration and remote workflow execution are not verified here. The generator workflow is automation, not a passive check.
+The generator runs on main when its Jsonnet input changes, or on manual dispatch from main. The caller pins the reusable sea-ls/pipe workflow to a commit and passes only WORKFLOW_TOKEN. The generated image workflow retains its separate triggers.
 
 The image workflow ignores `.github/**` on push, including the generator's own generated-file commit. It also runs on **every PR close**, merged or unmerged. For this source-only PR, its changes job may run, but every image-directory filter is false, so all image build/push conditions evaluate false. This depends on the PR remaining source-only and the filters retaining their verified directory scope. Do not manually dispatch an image build as a validation step.
 

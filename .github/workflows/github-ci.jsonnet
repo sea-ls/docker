@@ -52,6 +52,7 @@ local arrayToString2(arr) =
 
 
 local gitlabci = {
+  permissions: { contents: "read" },
   # Шаблоны
   name: "Create and publish a Docker image",
   on: {
@@ -105,10 +106,10 @@ jobs : {
         },
         steps: [
             {
-                uses: "actions/checkout@v3"
+                uses: "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
             },
             {
-                uses: "dorny/paths-filter@v2",
+                uses: "dorny/paths-filter@4512585405083f25c027a35db413c2b3b9006d50",
                 id: "filter",
                 with: {
                     filters: filters,
@@ -126,7 +127,7 @@ jobs : {
          IMAGE: "${{ vars.DOCKER_REPO_URL }}${{ github.event.repository.name }}/" + dependency + ":latest"
        },
        steps: [
-         { uses: "actions/checkout@v3", },
+         { uses: "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26", },
          { run: "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin", },
          { run: "echo " +  dependency, },
          { run: "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME", },
@@ -143,7 +144,7 @@ jobs : {
         IMAGE: "${{ vars.DOCKER_REPO_URL }}${{ github.event.repository.name }}/" + service.name + ":latest"
       },
       steps: [
-        { uses: "actions/checkout@v3" },
+        { uses: "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26" },
         { run: "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin" },
         { run: "echo " +  service.name },
         { run: "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME" },

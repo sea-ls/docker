@@ -1,0 +1,8 @@
+name: Check workflow policy
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  workflow-policy:
+    uses: sea-ls/pipe/.github/workflows/check-workflow-policy.yml@c6d5ccb1c41ffe76fe92f2326155f54b18745bb0
