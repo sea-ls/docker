@@ -1,0 +1,51 @@
+name: Check workflow policy
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  workflow-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the triggering commit
+        shell: bash
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --quiet
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          GIT_TERMINAL_PROMPT=0 git -c credential.helper= \
+            -c 'credential.helper=!f() { case "$1" in get) printf "%s\n" "username=x-access-token" "password=$READ_TOKEN" ;; esac; }; f' \
+            fetch --quiet --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Validate the caller's workflow files
+        shell: bash
+        run: |
+          ruby <<'RUBY'
+          require "yaml"
+          errors = []
+          Dir.glob(".github/workflows/*.{yml,yaml}").sort.each do |file|
+            workflow = YAML.safe_load(File.read(file), aliases: true)
+            jobs = workflow.fetch("jobs")
+            if !workflow.key?("permissions") && jobs.values.any? { |job| !job.key?("permissions") }
+              errors << "#{file} needs explicit workflow or job permissions"
+            end
+            jobs.each do |name, job|
+              ([job] + job.fetch("steps", [])).each do |step|
+                use = step["uses"]
+                next unless use
+                next if use.start_with?("./")
+                pinned = if use.start_with?("docker://")
+                  use.match?(/@sha256:[0-9a-f]{64}\z/)
+                else
+                  use.match?(/@[0-9a-f]{40}\z/)
+                end
+                errors << "#{file} #{name} uses a mutable reference" unless pinned
+              end
+            end
+          end
+          abort(errors.join("\n")) unless errors.empty?
+          RUBY

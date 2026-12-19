@@ -104,10 +104,17 @@ class WorkflowRegression(unittest.TestCase):
         events = self.workflow['on']
         self.assertEqual(events['push']['paths-ignore'], ['.github/**'])
         self.assertEqual(events['pull_request']['types'], ['closed'])
+        self.assertEqual(events['pull_request']['paths-ignore'], ['.github/**'])
+        for job in self.workflow['jobs'].values():
+            for step in job.get('steps', []):
+                if step.get('uses', '').startswith('actions/checkout@'):
+                    self.assertEqual(step['with']['persist-credentials'], 'false')
         deploy = load((ROOT / '.github/workflows/deploy-image.yml').read_text())
-        self.assertEqual(deploy['on']['push']['paths'], ['.github/**', '!.github/workflows/generated-config.yml'])
-        self.assertEqual(deploy['jobs']['call-workflow']['uses'],
-                         'sea-ls/pipe/.github/workflows/pipeline-generation.github-ci.yml@main')
+        self.assertEqual(deploy['on']['push'], {'branches': ['main'], 'paths': ['.github/workflows/github-ci.jsonnet']})
+        generator = deploy['jobs']['generate']
+        self.assertEqual(generator['uses'], './.github/workflows/pipeline-generation.github-ci.yml')
+        self.assertEqual(set(generator['secrets']), {'WORKFLOW_TOKEN'})
+        self.assertEqual(generator['if'], "github.ref == 'refs/heads/main'")
         validation = load((ROOT / '.github/workflows/validate-workflow.yml').read_text())
         self.assertEqual(validation['permissions'], {'contents': 'read'})
         self.assertEqual(set(validation['on']), {'pull_request', 'workflow_dispatch'})
@@ -121,6 +128,22 @@ class WorkflowRegression(unittest.TestCase):
                    if any(p.startswith(d + '/') for d in self.images)]
         self.assertEqual(changed, [])
         self.assertEqual(selected(self.workflow, changed), set())
+
+    def test_local_generator_publish_boundary(self):
+        workflow = load((ROOT / '.github/workflows/pipeline-generation.github-ci.yml').read_text())
+        self.assertEqual(list(workflow['on']), ['workflow_call'])
+        self.assertEqual(set(workflow['on']['workflow_call']['secrets']), {'WORKFLOW_TOKEN'})
+        self.assertEqual(workflow['permissions'], {'contents': 'read'})
+        job, = workflow['jobs'].values()
+        self.assertEqual(job['runs-on'], 'ubuntu-latest')
+        checkout, render, publish = job['steps']
+        self.assertIn('git rev-parse HEAD', checkout['run'])
+        self.assertIn('sha256sum --check', render['run'])
+        self.assertIn('git diff --quiet', render['run'])
+        self.assertNotIn('secrets.', json.dumps([checkout, render]))
+        self.assertEqual(publish['if'], "steps.render.outputs.changed == 'true' && github.ref == 'refs/heads/main'")
+        self.assertIn('commit --only', publish['run'])
+        self.assertIn('push origin "HEAD:$GITHUB_REF"', publish['run'])
 
     def test_negative_control_literal_output(self):
         broken = copy.deepcopy(self.workflow)

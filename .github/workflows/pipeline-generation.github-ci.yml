@@ -1,0 +1,81 @@
+# Adapted from sea-ls/pipe@dc3aa6fada88c02418fe09eed606ed715f2f83f7 (PR #1).
+name: Generate image workflow
+
+on:
+  workflow_call:
+    secrets:
+      WORKFLOW_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  create-workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read the triggering commit
+        shell: bash
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --quiet
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          GIT_TERMINAL_PROMPT=0 git -c credential.helper= \
+            -c 'credential.helper=!f() { case "$1" in get) printf "%s\n" "username=x-access-token" "password=$READ_TOKEN" ;; esac; }; f' \
+            fetch --quiet --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Generate image workflow
+        id: render
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools=$(mktemp -d "$RUNNER_TEMP/dripid-jsonnet.XXXXXX")
+          trap 'rm -rf -- "$tools"' EXIT
+          curl --fail --location --silent --show-error \
+            https://github.com/google/go-jsonnet/releases/download/v0.22.0/go-jsonnet_0.22.0_linux_amd64.tar.gz \
+            --output "$tools/archive"
+          echo "e87a93ea44e34da92c15636205c7f2240bf3ac92d00ccb855dbb4e7e03ea6941  $tools/archive" | sha256sum --check --status
+          tar -xzf "$tools/archive" -C "$tools" jsonnet
+          "$tools/jsonnet" -S .github/workflows/github-ci.jsonnet > .github/workflows/generated-config.yml
+          file=.github/workflows/generated-config.yml
+          if git diff --quiet -- "$file"; then
+            echo "Generated workflow is current"
+          else
+            status=$?
+            if [[ $status != 1 ]]; then exit "$status"; fi
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish generated workflow
+        if: steps.render.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
+        run: |
+          set -euo pipefail
+          file=.github/workflows/generated-config.yml
+          git add -- "$file"
+          if git diff --cached --quiet -- "$file"; then
+            echo "Generated workflow is current"
+            exit 0
+          else
+            status=$?
+            if [[ $status != 1 ]]; then exit "$status"; fi
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --only -m "Regenerate image workflow" -- "$file"
+          askpass=$(mktemp "$RUNNER_TEMP/dripid-git.XXXXXX")
+          trap 'rm -f -- "$askpass"' EXIT
+          cat > "$askpass" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' x-access-token ;;
+            *Password*) printf '%s\n' "$WORKFLOW_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$askpass"
+          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git -c credential.helper= push origin "HEAD:$GITHUB_REF"

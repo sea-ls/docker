@@ -16,7 +16,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo builder-jammy-base-0.4.278"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -39,13 +41,16 @@
       "postgres-12-alpine": "${{ steps.filter.outputs['postgres-12-alpine'] }}"
       "run-jammy-base-0.1.105": "${{ steps.filter.outputs['run-jammy-base-0.1.105'] }}"
     "permissions":
+      "contents": "read"
       "pull-requests": "read"
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "id": "filter"
-        "uses": "dorny/paths-filter@v2"
+        "uses": "dorny/paths-filter@4512585405083f25c027a35db413c2b3b9006d50"
         "with":
           "filters": "\"builder-jammy-base-0.4.278\":\n- \"builder-jammy-base-0.4.278/**\"\n\"docker--25\":\n- \"./init/docker--25/**\"\n\"docker-25\":\n- \"docker-25/**\"\n\"keycloak-23.0\":\n- \"keycloak-23.0/**\"\n\"keycloak__keycloak--23.0\":\n- \"./init/keycloak__keycloak--23.0/**\"\n\"minio-release_2024-04-06t05-26-02z\":\n- \"minio-release_2024-04-06t05-26-02z/**\"\n\"minio__minio--release_2024-04-06t05-26-02z\":\n- \"./init/minio__minio--release_2024-04-06t05-26-02z/**\"\n\"nginx--stable-alpine3.20\":\n- \"./init/nginx--stable-alpine3.20/**\"\n\"nginx-stable-alpine3.20\":\n- \"nginx-stable-alpine3.20/**\"\n\"paketobuildpacks__builder-jammy-base--0.4.278\":\n- \"./init/paketobuildpacks__builder-jammy-base--0.4.278/**\"\n\"paketobuildpacks__run-jammy-base--0.1.105\":\n- \"./init/paketobuildpacks__run-jammy-base--0.1.105/**\"\n\"postgres--12-alpine\":\n- \"./init/postgres--12-alpine/**\"\n\"postgres-12-alpine\":\n- \"postgres-12-alpine/**\"\n\"run-jammy-base-0.1.105\":\n- \"run-jammy-base-0.1.105/**\""
   "docker--25":
@@ -57,7 +62,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo docker--25"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -73,7 +80,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo docker-25"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -89,7 +98,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo keycloak-23.0"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -103,7 +114,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo keycloak__keycloak--23.0"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -119,7 +132,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo minio-release_2024-04-06t05-26-02z"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -133,7 +148,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo minio__minio--release_2024-04-06t05-26-02z"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -147,7 +164,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo nginx--stable-alpine3.20"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -163,7 +182,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo nginx-stable-alpine3.20"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -177,7 +198,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo paketobuildpacks__builder-jammy-base--0.4.278"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -191,7 +214,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo paketobuildpacks__run-jammy-base--0.1.105"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -205,7 +230,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo postgres--12-alpine"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./init/$SERVICE_NAME"
@@ -221,7 +248,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo postgres-12-alpine"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -237,7 +266,9 @@
     "runs-on":
       - "self-hosted"
     "steps":
-      - "uses": "actions/checkout@v3"
+      - "uses": "actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26"
+        "with":
+          "persist-credentials": false
       - "run": "echo $DOCKER_REPO_PASSWORD | docker login $DOCKER_REPO_URL_LOGIN -u $DOCKER_REPO_USERNAME --password-stdin"
       - "run": "echo run-jammy-base-0.1.105"
       - "run": "docker build --build-arg DOCKER_REPO_URL --build-arg CI_PROJECT_NAME -t $IMAGE ./$SERVICE_NAME"
@@ -245,6 +276,8 @@
 "name": "Create and publish a Docker image"
 "on":
   "pull_request":
+    "paths-ignore":
+      - ".github/**"
     "types":
       - "closed"
   "push":
@@ -270,3 +303,5 @@
           - "paketobuildpacks__run-jammy-base--0.1.105"
           - "postgres--12-alpine"
         "type": "choice"
+"permissions":
+  "contents": "read"
